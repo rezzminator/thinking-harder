@@ -2243,10 +2243,18 @@ on('turn.complete', async ($, e, next) => {if (e.agentId !== undefined) {
     const result = await next(e);
     if (e.agentId === undefined) return result;
     try {
-      const status = (await $.agent.list()).find((agent) => agent.id === e.agentId)?.status;
-      if (SubIsStillRunning(status)) return result;
-      SubFinish(rt, $, e.agentId, e.answer);
-      uiSync($, st);
+      // A chat that is leaving (/exit) binds no agent list any more: no sub-agent of it runs on, so its pin is cleared all the same.
+      let isLeaving = false;
+      const agents = await $.agent.list().catch((error: unknown) => {
+        if (!SubMessage(error).includes('no session is bound')) throw error;
+        isLeaving = true;
+        return [];
+      });
+      if (!isLeaving) {
+        if (SubIsStillRunning(agents.find((agent) => agent.id === e.agentId)?.status)) return result;
+        SubFinish(rt, $, e.agentId, e.answer);
+        uiSync($, st);
+      }
       if ((await SubReadPin(rt, $, e.agentId)) !== undefined) await SubWritePin($, e.agentId, { level: null });
     } catch (error) {
       SubNotice(rt, $, 'error', 'pin-clear-failed', `thinking-harder: clearing sub-agent ${e.agentId}'s pin failed: ${SubMessage(error)}; its next run keeps the old pin`, 'turn.complete');

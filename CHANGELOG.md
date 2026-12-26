@@ -2,6 +2,12 @@
 
 All notable changes to this plugin are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin follows [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- A sub-agent ending as the session leaves no longer fails on `no session is bound`.
+
 ## [4.0.0] — 2026-12-24
 
 ### Added
