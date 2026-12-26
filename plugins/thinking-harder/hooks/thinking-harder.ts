@@ -2267,7 +2267,8 @@ on('turn.complete', async ($, e, next) => {if (e.agentId !== undefined) {
     return result;
 
 });
-on('session.compact', async ($, e, next) => {
+// Matched on a message: over an empty conversation the hook stays out, as `next(e)` there is refused ("empty messages"), and Claude Code answers as with no plugin.
+on('session.compact', { messages: { role: ['user', 'assistant'] } }, async ($, e, next) => {
     const result = await next(e);
     if (e.trigger === 'precompute' || typeof (result as { skip?: unknown }).skip === 'string') return result;
     if (e.agentId === undefined) st.ctl.noteCompaction();
