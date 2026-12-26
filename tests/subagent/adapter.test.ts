@@ -126,7 +126,7 @@ function engine(state = new Map<string, unknown>(), opts: Opts = {}) {
       complete: (request: any) => (opts.reply ? Promise.resolve(opts.reply(request)) : new Promise<any>((resolve, reject) => judgeCalls.push({ request, resolve, reject }))),
     },
   };
-  (register as Hook)((name: string, fn: Hook) => hooks.set(name, fn), { stateFile: '', unknownModels: 'off', tripwires: 'fail1,fail2,red,redispatch', ...(opts.options ?? {}), models: (Array.isArray(opts.options?.models) ? opts.options.models : ['claude-opus-5-5', 'claude-fable-5-1', 'claude-sonnet-5-5']).map((x: string) => `subagent:${x}`) });
+  (register as Hook)((name: string, a: Hook, b?: Hook) => hooks.set(name, b ?? a), { stateFile: '', unknownModels: 'off', tripwires: 'fail1,fail2,red,redispatch', ...(opts.options ?? {}), models: (Array.isArray(opts.options?.models) ? opts.options.models : ['claude-opus-5-5', 'claude-fable-5-1', 'claude-sonnet-5-5']).map((x: string) => `subagent:${x}`) });
 
   async function step(agentId: string | undefined, effort: string | number | undefined, signal = new AbortController().signal, model = 'm', answer = '', usage?: Record<string, number>): Promise<string | undefined> {
     let sent: string | undefined;
