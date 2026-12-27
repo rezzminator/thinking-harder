@@ -60,6 +60,7 @@ Or inside Claude Code: `/plugin install thinking-harder --marketplace rezzminato
 - Needs Claude Code 2.1.333 or later.
 - Update by hand: `claude plugin update thinking-harder@professor`. Remove: `claude plugin uninstall thinking-harder@professor`.
 - Sends one anonymous install count a day, no prompts or paths; `DO_NOT_TRACK=1` in the environment turns it off ([what it sends](#install-count)).
+- The install may end with `userConfig options not yet set`: nothing to do, every option has a default.
 
 Start a chat and run `/thinking-harder status`. Each turn starts at `medium`; the model moves it from there. Sub-agent tags need no setup: the Agent tool's description tells the model about them. Live control stays off until an agent definition asks for it ([Live control](#live-control)).
 

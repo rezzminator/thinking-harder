@@ -19,6 +19,7 @@ Or inside Claude Code: `/plugin install thinking-harder --marketplace rezzminato
 - Needs Claude Code 2.1.333 or later.
 - Update by hand: `claude plugin update thinking-harder@professor`. Remove: `claude plugin uninstall thinking-harder@professor`.
 - Sends one anonymous install count a day, no prompts or paths; `DO_NOT_TRACK=1` in the environment turns it off ([what it sends](https://github.com/rezzminator/thinking-harder#install-count)).
+- The install may end with `userConfig options not yet set`: nothing to do, every option has a default.
 
 It was named `auto-effort` up to 3.8.0: its variables, saved options and state folders are taken over (the repository README, § Renamed from auto-effort). It was named `auto-effort-control` from 1.0.0 to 2.0.0: uninstall `auto-effort-control@professor`, and its settings are not read and must be moved by hand, and its state and log directories stay where they are. It also replaces the `effort-live-control` plugin and does not read its settings; the full documentation, the precedence of every source and the migration notes live in the repository: <https://github.com/rezzminator/thinking-harder>
 
