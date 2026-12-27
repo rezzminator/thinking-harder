@@ -1620,7 +1620,10 @@ suite('manifest', () => {
     const plugin = json('plugins/thinking-harder/.claude-plugin/plugin.json');
     expect(json('package.json').version).toBe(plugin.version);
     expect(VERSION).toBe(plugin.version);
-    expect(json('plugins/thinking-harder/hooks/hooks.json')).toEqual({ modules: ['./thinking-harder.ts'] });
+    expect(json('plugins/thinking-harder/hooks/hooks.json')).toEqual({
+      modules: ['./thinking-harder.ts'],
+      hooks: { SessionStart: [{ matcher: 'startup|resume', hooks: [{ type: 'command', command: 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/old-claude-code.sh" thinking-harder 2.1.333', timeout: 10 }] }] },
+    });
   });
 });
 

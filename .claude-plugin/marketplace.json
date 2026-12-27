@@ -1,5 +1,5 @@
 {
-  "name": "professor",
+  "name": "thinking-harder",
   "description": "Tune reasoning levels — automatic main-chat tuning; set_effort, effort_up, effort_down and effort_auto choices; /effort pins; [effort: low|medium|high|xhigh|max] sub-agent launches with bounded failure escalation.",
   "owner": {
     "name": "rezzminator",

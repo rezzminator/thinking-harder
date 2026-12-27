@@ -135,7 +135,7 @@ function installPingIo($: EngineInterface): InstallPingIo {
     },
     exists: (path) => $.fs.exists(path),
     read: (path) => $.fs.read(path),
-    run: (argv, timeoutMs) => $.process.run(argv, { timeoutMs }),
+    run: (argv, timeoutMs, stdin) => $.process.run(argv, stdin === undefined ? { timeoutMs } : { timeoutMs, stdin }),
     now: () => $.clock.now(),
     sleep: (ms) => $.clock.sleep(ms),
     fetch: (url, init) => $.http.fetch(url, init),
@@ -162,7 +162,7 @@ function autoUpdateIo($: EngineInterface): AutoUpdateIo {
     env: { ...installPingIo($).env, configDir: () => $.env.get('CLAUDE_CONFIG_DIR'), disableAutoupdater: () => $.env.get('DISABLE_AUTOUPDATER') },
     exists: (path) => $.fs.exists(path),
     read: (path) => $.fs.read(path),
-    run: (argv, timeoutMs) => $.process.run(argv, { timeoutMs }),
+    run: (argv, timeoutMs, stdin) => $.process.run(argv, stdin === undefined ? { timeoutMs } : { timeoutMs, stdin }),
   };
 }
 

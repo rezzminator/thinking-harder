@@ -8,7 +8,19 @@ Reasoning effort for the Claude Code main chat and for the sub-agents it launche
 
 **Sub-agents.** Make `[effort: low|medium|high|xhigh|max]` the first non-blank text of the Agent prompt, on one line. The tag is removed before the sub-agent reads its prompt, and its own model requests run at that level. An agent definition with `effortControl: on` is steered: its effort rises at a failing test run or a red sub-task and returns once the trouble resolves, and it can press `effort_up`, `effort_down` and `effort_auto` itself. With `effort_ask` any sub-agent, steered or not, asks the loop that spawned it for another level and changes nothing: the plugin carries the ask to that loop, the main chat included; that loop decides, and sets the level with `effort_grant`, which only an agent's spawner may call and which reaches every running sub-agent it spawned, whether or not its definition turns on `effortControl`. Every model's sub-agents are steered unless `models` narrows them; their changes take the same cache check, and a model marked in either scope keeps its effort in both until its recheck. `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` does not affect steering: Claude Code keeps sending the effort setting under it, so the plugin reads no such flag and steers as usual.
 
-It requires function hooks enabled (`CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1`) and is built against the plugin API of Claude Code 2.1.296. Install it with `/plugin marketplace add rezzminator/professor` and `/plugin install thinking-harder@professor`. Remove it with `claude plugin uninstall thinking-harder@professor`. It sends one anonymous install count a day at most (a random id, the version, the OS and arch); `THINKING_HARDER_INSTALL_PING_OFFLINE=1` or `DO_NOT_TRACK=1` turns it off. It was named `auto-effort` up to 3.8.0: its variables, saved options and state folders are taken over (the repository README, § Renamed from auto-effort). It was named `auto-effort-control` from 1.0.0 to 2.0.0: uninstall `auto-effort-control@professor`, and its settings are not read and must be moved by hand, and its state and log directories stay where they are. It also replaces the `effort-live-control` plugin and does not read its settings; the full documentation, the precedence of every source and the migration notes live in the repository: <https://github.com/rezzminator/thinking-harder>
+## Install
+
+```sh
+claude plugin install thinking-harder --marketplace rezzminator/professor
+```
+
+Or inside Claude Code: `/plugin install thinking-harder --marketplace rezzminator/professor`. Then start a new chat, or type `/reload-plugins`. It keeps itself up to date.
+
+- Needs Claude Code 2.1.333 or later.
+- Update by hand: `claude plugin update thinking-harder@professor`. Remove: `claude plugin uninstall thinking-harder@professor`.
+- Sends one anonymous install count a day, no prompts or paths; `DO_NOT_TRACK=1` in the environment turns it off ([what it sends](https://github.com/rezzminator/thinking-harder#install-count)).
+
+It was named `auto-effort` up to 3.8.0: its variables, saved options and state folders are taken over (the repository README, § Renamed from auto-effort). It was named `auto-effort-control` from 1.0.0 to 2.0.0: uninstall `auto-effort-control@professor`, and its settings are not read and must be moved by hand, and its state and log directories stay where they are. It also replaces the `effort-live-control` plugin and does not read its settings; the full documentation, the precedence of every source and the migration notes live in the repository: <https://github.com/rezzminator/thinking-harder>
 
 ## Options
 

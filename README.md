@@ -49,32 +49,19 @@ One meter stands for the level everywhere: five bars `▁▂▄▆█` for `low`
 - **Spinner.** While a main-chat raise runs it says `Thinking harder…` with the lit bars.
 - **Pane.** `/thinking-harder` opens it: the level now and why, one bar per recent request, each running sub-agent with its ask, and any model a cache check holds.
 
-## Quick start
+## Install
 
-The plugin is a function-hooks module; turn function hooks on first:
-
-```bash
-export CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1
+```sh
+claude plugin install thinking-harder --marketplace rezzminator/professor
 ```
 
-Install it inside Claude Code. It comes from Professor's marketplace, which lists every plugin of the family:
+Or inside Claude Code: `/plugin install thinking-harder --marketplace rezzminator/professor`. Then start a new chat, or type `/reload-plugins`. It keeps itself up to date.
 
-```text
-/plugin marketplace add rezzminator/professor
-/plugin install thinking-harder@professor
-```
+- Needs Claude Code 2.1.333 or later.
+- Update by hand: `claude plugin update thinking-harder@professor`. Remove: `claude plugin uninstall thinking-harder@professor`.
+- Sends one anonymous install count a day, no prompts or paths; `DO_NOT_TRACK=1` in the environment turns it off ([what it sends](#install-count)).
 
-On its first session it turns on Claude Code's auto-update for the marketplace it was installed from (and sets `FORCE_AUTOUPDATE_PLUGINS=1` when Claude Code's own updater is off); turn it off in `/plugin` → Marketplaces.
-
-Optional: to send no anonymous install count, set `THINKING_HARDER_INSTALL_PING_OFFLINE=1` (or `DO_NOT_TRACK=1`) in the environment Claude Code starts with: your shell profile, or the `env` block of `~/.claude/settings.json`. See [Install count](#install-count).
-
-Start a chat and run `/thinking-harder status`. Each turn starts at `medium`; the model moves it from there. Sub-agent tags need no setup: the Agent tool's description tells the model about them. Live control stays off until an agent definition asks for it ([Live control](#live-control)). To remove the plugin:
-
-```bash
-claude plugin uninstall thinking-harder@professor
-```
-
-It is built against the plugin API of Claude Code 2.1.296 (`types/claude-code.d.ts`).
+Start a chat and run `/thinking-harder status`. Each turn starts at `medium`; the model moves it from there. Sub-agent tags need no setup: the Agent tool's description tells the model about them. Live control stays off until an agent definition asks for it ([Live control](#live-control)).
 
 ## A main-chat turn
 
@@ -409,6 +396,17 @@ Both are retired in favour of this plugin. `auto-effort` 0.x was this plugin's n
 - **Settings.** `pluginConfigs["effort-live-control@…"]` options and `EFFORT_LIVE_CONTROL_*` variables are no longer read: move them to `thinking-harder`'s.
 - **State.** Nothing in `~/.local/state/effort-live-control/` is read, moved or deleted. Delete old files yourself when you no longer need them.
 - **Agent definitions** that listed `mcp__effort-live-control__…` in `tools:` name `mcp__thinking-harder__…`.
+
+## For agents
+
+- Install: `claude plugin install thinking-harder --marketplace rezzminator/professor`. It ends with `✔ Successfully installed plugin: thinking-harder@professor (scope: user)`. Every option is optional.
+- Version: `claude --version` must print 2.1.333 or later; `claude update` fixes an older one.
+- Runs: a module inside Claude Code, with short `/bin/sh` commands for its files. Nothing of it keeps running once the chat ends.
+- Writes: `~/.local/state/thinking-harder/` (logs, decisions, one state line per session, the install id). Once, in `~/.claude/settings.json`, it turns on Claude Code's auto-update for the marketplace it came from (with `FORCE_AUTOUPDATE_PLUGINS=1` when Claude Code's own updater is off; switch it off in `/plugin` → Marketplaces).
+- Sends: one anonymous install count a day at most to `install-ping.rezzminator.workers.dev`: a random id, the version, the OS and architecture ([Install count](#install-count)). `DO_NOT_TRACK=1` in the environment turns it off.
+- Check: `claude plugin list` shows `thinking-harder@professor` with `Status: ✔ enabled`; `/thinking-harder status` in a chat answers with the current effort.
+- Remove: `claude plugin uninstall thinking-harder@professor`. `~/.local/state/thinking-harder/` stays until you delete it.
+- `Cannot add marketplace "professor"` or `Marketplace "professor" is already added from a different source`: another repository was added under that name. `claude plugin marketplace remove professor` removes it, its plugins and their saved options; then run the install command again for each plugin.
 
 ## Development
 
