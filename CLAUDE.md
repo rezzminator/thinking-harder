@@ -18,7 +18,7 @@ A Claude Code function-hooks plugin, shown to people as Thinking Harder: automat
 
 ## Commands
 
-`npm test`, `npm run typecheck`, `npm run validate:plugin` and `npm run release:check` all pass before a commit. `validate:plugin` runs `claude plugin validate --strict`; run it with `CLAUDE_CONFIG_DIR` pointing at a scratch directory so the check reads no live config. `make release-check` runs every check `ci.yml` runs on a `develop → main` pull request, the same make targets (`check`, `release`) under Node 22.
+Full check: `make check` runs `npm ci`, `npm test`, `npm run typecheck`, `npm run release:check` and `npm run validate:plugin` under mise `node@22`. One test file: `mise exec node@22 -- npx vitest run tests/{path}.test.ts`. `validate:plugin` runs `claude plugin validate --strict`; run it with `CLAUDE_CONFIG_DIR` pointing at a scratch directory so the check reads no live config. `make release-check` runs every check `ci.yml` runs on a `develop → main` pull request, the same make targets (`check`, `release`) under Node 22.
 
 A live check loads the checkout with `--plugin-dir plugins/thinking-harder` and `CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1`, with any installed copy disabled for that run. `/thinking-harder status` shows the level, the gate and the settings in effect; the decision logs (`decisions.{session}.jsonl`, the sub-agents' `decisions.{session}.subagent.jsonl`, in the plugin log directory) show every request.
 
