@@ -2,7 +2,7 @@
 
 All notable changes to this plugin are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin follows [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [4.1.0] — 2026-12-29
 
 ### Added
 
@@ -16,6 +16,8 @@ All notable changes to this plugin are recorded here. The format follows [Keep a
 ### Fixed
 
 - A sub-agent ending as the session leaves no longer fails on `no session is bound`.
+- A `/compact` over an empty conversation makes no error line.
+- A log writer no longer waits on a lock it already holds, which could hold every other log writer for up to 10 s.
 
 ## [4.0.0] — 2026-12-24
 

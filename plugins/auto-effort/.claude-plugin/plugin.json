@@ -1,6 +1,6 @@
 {
   "name": "auto-effort",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "auto-effort is now thinking-harder (Thinking Harder): at session start this shim installs thinking-harder@professor at its own scope, keeps your options and uninstalls itself.",
   "author": { "name": "Reza · Professor", "url": "https://github.com/rezzminator/professor" },
   "repository": "https://github.com/rezzminator/thinking-harder",
