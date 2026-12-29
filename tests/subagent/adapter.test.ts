@@ -47,6 +47,8 @@ type Opts = {
   submit?: (args: any) => Promise<any>;
   /** What `$.agent.list()` adds to the statuses a test set. */
   agents?: Array<Record<string, unknown>>;
+  /** `$.agent.list()` rejects with this. */
+  listFails?: string;
 };
 
 function engine(state = new Map<string, unknown>(), opts: Opts = {}) {
@@ -94,7 +96,7 @@ function engine(state = new Map<string, unknown>(), opts: Opts = {}) {
     },
     ui: { status: () => {}, log: (line: string) => { if (opts.uiThrows) throw new Error('no screen'); logs.push(line); } },
     ...(opts.noProcess ? {} : { process: { spawn: () => { keeperDeadline = true; return (async function* () { yield { stream: 'stdout', text: '4242\n' }; await new Promise(() => {}); return { code: 0, signal: null }; })(); }, run: opts.run ?? (async () => ({ exitCode: 0, stdout: '', stderr: '' })) } }),
-    agent: { list: async () => [...statuses].map(([id, status]) => ({ id, status, type: 'general-purpose', description: '' })).concat((opts.agents ?? []) as any) },
+    agent: { list: async () => { if (opts.listFails) throw new Error(opts.listFails); return [...statuses].map(([id, status]) => ({ id, status, type: 'general-purpose', description: '' })).concat((opts.agents ?? []) as any); } },
     fs: {
       exists: async (path: string) => files.has(path) || [...files.keys()].some((file) => file.startsWith(path.replace(/\/$/, '') + '/')),
       read: async (path: string) => {
@@ -124,7 +126,7 @@ function engine(state = new Map<string, unknown>(), opts: Opts = {}) {
       complete: (request: any) => (opts.reply ? Promise.resolve(opts.reply(request)) : new Promise<any>((resolve, reject) => judgeCalls.push({ request, resolve, reject }))),
     },
   };
-  (register as Hook)((name: string, fn: Hook) => hooks.set(name, fn), { stateFile: '', unknownModels: 'off', tripwires: 'fail1,fail2,red,redispatch', ...(opts.options ?? {}), models: (Array.isArray(opts.options?.models) ? opts.options.models : ['claude-opus-5-5', 'claude-fable-5-1', 'claude-sonnet-5-5']).map((x: string) => `subagent:${x}`) });
+  (register as Hook)((name: string, a: Hook, b?: Hook) => hooks.set(name, b ?? a), { stateFile: '', unknownModels: 'off', tripwires: 'fail1,fail2,red,redispatch', ...(opts.options ?? {}), models: (Array.isArray(opts.options?.models) ? opts.options.models : ['claude-opus-5-5', 'claude-fable-5-1', 'claude-sonnet-5-5']).map((x: string) => `subagent:${x}`) });
 
   async function step(agentId: string | undefined, effort: string | number | undefined, signal = new AbortController().signal, model = 'm', answer = '', usage?: Record<string, number>): Promise<string | undefined> {
     let sent: string | undefined;
@@ -977,6 +979,17 @@ suite('children', () => {
     expect(x.judgeCalls).toHaveLength(1);
     expect(x.judgeCalls[0]!.request.prompt).toContain('tripwire: a sub-task returned red');
     expect(x.judgeCalls[0]!.request.prompt).toContain('return (head): FAIL parser: 3 tests red');
+  });
+
+  it('a sub-agent ending as the session leaves (no session bound) has its pin cleared, and any other list failure keeps it and is logged', async () => {
+    for (const [listFails, pin, failures] of [['$.agent.list is not available in this mode: no session is bound in this process', { level: null }, 0], ['boom', { level: 'high' }, 1]] as const) {
+      const state = new Map<string, unknown>([['C1', { level: 'high' }]]);
+      const x = engine(state, { listFails });
+      await x.complete('C1');
+      expect(state.get('C1')).toEqual(pin);
+      await x.tick();
+      expect(x.logs.filter((line) => line.includes("clearing sub-agent C1's pin failed"))).toHaveLength(failures);
+    }
   });
 
   it('R-6: a turn.complete whose child is still running or waiting is not a return', async () => {

@@ -1492,7 +1492,38 @@ suite('state file and notice', () => {
   });
 });
 
+/** A matcher node against a value as the engine narrows: an array value holds when some element matches, an array of wants is a one-of, an object a partial of an object. */
+const matches = (value: unknown, want: unknown): boolean => {
+  if (Array.isArray(value)) return value.some((item) => matches(item, want));
+  if (Array.isArray(want)) return want.some((one) => matches(value, one));
+  if (typeof want === 'object' && want !== null) return typeof value === 'object' && value !== null && Object.entries(want).every(([key, w]) => matches((value as Record<string, unknown>)[key], w));
+  return value === want;
+};
+
 suite('session.compact', () => {
+  // `next(e)` over an empty conversation is refused by Claude Code, which shows a red line: the hook stays out of it.
+  it('stays out of the compaction of an empty conversation, and runs over any message', async () => {
+    const e = engine({ statusLine: false }, LOGS);
+    await e.start();
+    const hook = e.hooks.find((h) => h.name === 'session.compact')!;
+    const compact = async (messages: unknown[]) => {
+      const event = { trigger: 'manual', messages };
+      const native = async () => ({ skip: 'Not enough messages to compact.' });
+      let ran = false;
+      const next = async (passed: { messages: unknown[] }) => {
+        if (passed.messages.length === 0) throw new Error('next() passed an argument with an empty messages (a compaction leaves at least one)');
+        return native();
+      };
+      const result = hook.matcher === undefined || matches(event, hook.matcher) ? ((ran = true), await hook.fn(e.$, event, next).catch((error: Error) => error.message)) : await native();
+      return { ran, result };
+    };
+    const answered = { skip: 'Not enough messages to compact.' };
+    expect(await compact([])).toEqual({ ran: false, result: answered });
+    expect(await compact([{ role: 'user', text: 'go', toolUses: [] }])).toEqual({ ran: true, result: answered });
+    expect(await compact([{ role: 'assistant', text: 'done', toolUses: [] }])).toEqual({ ran: true, result: answered });
+    expect(e.toasts).toEqual([]);
+  });
+
   it('lets the compaction through and keeps the canary from judging a switch across it', async () => {
     const e = engine({ statusLine: false }, LOGS);
     await e.start();
@@ -1589,7 +1620,10 @@ suite('manifest', () => {
     const plugin = json('plugins/thinking-harder/.claude-plugin/plugin.json');
     expect(json('package.json').version).toBe(plugin.version);
     expect(VERSION).toBe(plugin.version);
-    expect(json('plugins/thinking-harder/hooks/hooks.json')).toEqual({ modules: ['./thinking-harder.ts'] });
+    expect(json('plugins/thinking-harder/hooks/hooks.json')).toEqual({
+      modules: ['./thinking-harder.ts'],
+      hooks: { SessionStart: [{ matcher: 'startup|resume', hooks: [{ type: 'command', command: 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/old-claude-code.sh" thinking-harder 2.1.333', timeout: 10 }] }] },
+    });
   });
 });
 
