@@ -64,6 +64,10 @@ Or inside Claude Code: `/plugin install thinking-harder --marketplace rezzminato
 
 Start a chat and run `/thinking-harder status`. Each turn starts at `medium`; the model moves it from there. Sub-agent tags need no setup: the Agent tool's description tells the model about them. Live control stays off until an agent definition asks for it ([Live control](#live-control)).
 
+## On omp
+
+The plugin also ships an omp extension. With effort set to `auto`, a main-chat turn starts at `medium`, the model can change it with `set_effort`, and effort goes back to `auto` between runs. A level you pick yourself stays fixed. Sub-agents can ask their parent for a higher level with `ask_effort`.
+
 ## A main-chat turn
 
 1. **The planned level.** The turn's first request runs at `planLevel` (`medium`), whatever the prompt's length. A prompt longer than `planUpshiftChars` (0, off) or matching one of `planUpshiftPatterns` (none by default) starts at `xhigh` instead, when `planLevel` is below it. Both upshifts apply only to a prompt you send (typed, through Remote Control or as a Slack ping), never to a message a sub-agent, a task notification or other automation delivered.

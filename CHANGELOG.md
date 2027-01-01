@@ -2,6 +2,12 @@
 
 All notable changes to this plugin are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin follows [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The plugin ships the omp effort tools: `set_effort` for the main chat on `auto` and `ask_effort` for sub-agents.
+
 ## [4.1.0] — 2026-12-29
 
 ### Added

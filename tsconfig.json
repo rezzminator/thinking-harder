@@ -21,6 +21,7 @@
     }
   },
   "include": [
+    "plugins/thinking-harder/omp",
     "plugins/thinking-harder/src",
     "plugins/thinking-harder/contract.d.ts",
     "tests"
