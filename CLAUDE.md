@@ -57,4 +57,3 @@ A live check loads the checkout with `--plugin-dir plugins/thinking-harder` and 
   4. Merge once `ci` is green. The merge is the release: `publish.yml`'s `publish` job tags the merge commit `thinking-harder--vX.Y.Z` and publishes the GitHub release from the CHANGELOG section. No tag is pushed by hand.
 - Semantic versioning: a fix is a patch; a new option or behaviour is a minor; a renamed or removed option is a major, and its CHANGELOG entry says how to migrate.
 - Publishing: every commit on `develop` or a work branch is pushed at once, unasked; a release is cut only when the owner asks.
-- Git writes go through this repo's gitter, `.claude/agents/gitter.md`.
